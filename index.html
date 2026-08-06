@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Water Gun — Epic Battle Arena</title>
+    <meta name="description" content="Play the ultimate Snake Water Gun game online against smart AI bots with sound effects, streaks, and match series.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Canvas for Floating Particles -->
+    <canvas id="bg-canvas"></canvas>
+    
+    <!-- Canvas for Victory Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">🐍🌊🔫</span>
+                <h1>Snake Water Gun</h1>
+            </div>
+            <div class="header-controls">
+                <button id="sound-btn" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+                    <span id="sound-icon">🔊</span>
+                </button>
+                <button id="rules-btn" class="icon-btn" title="Rules & How to Play" aria-label="Rules">
+                    <span>❓</span>
+                </button>
+                <button id="reset-stats-btn" class="icon-btn danger" title="Reset All Statistics" aria-label="Reset Statistics">
+                    <span>🔄</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Settings Bar -->
+        <section class="settings-bar glass-panel">
+            <div class="setting-item">
+                <label for="game-mode">Mode:</label>
+                <select id="game-mode">
+                    <option value="endless">⚡ Endless Battle</option>
+                    <option value="bo3">🏆 Best of 3</option>
+                    <option value="bo5">👑 Best of 5</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label for="ai-bot">AI Opponent:</label>
+                <select id="ai-bot">
+                    <option value="classic">🎲 Classic Bot (Random)</option>
+                    <option value="smart">🧠 Smart Counter Bot</option>
+                    <option value="aggressive">💥 Aggressive Bot (Gun Heavy)</option>
+                </select>
+            </div>
+            <div class="series-status hidden" id="series-banner">
+                <span id="series-text">First to 2 wins!</span>
+            </div>
+        </section>
+
+        <!-- Main Scoreboard -->
+        <section class="scoreboard glass-panel">
+            <div class="score-card player-score-card">
+                <div class="score-label">YOU</div>
+                <div class="score-value" id="user-score">0</div>
+                <div class="streak-badge" id="player-streak">Streak: 0</div>
+            </div>
+
+            <div class="vs-badge">
+                <span class="vs-text">VS</span>
+                <span class="ties-count" id="ties-count">Draws: 0</span>
+            </div>
+
+            <div class="score-card computer-score-card">
+                <div class="score-label" id="bot-name-display">COMPUTER</div>
+                <div class="score-value" id="comp-score">0</div>
+                <div class="streak-badge high-streak" id="best-streak">Best: 0</div>
+            </div>
+        </section>
+
+        <!-- Game Arena (Battlefield) -->
+        <main class="arena glass-panel">
+            <div class="battlefield">
+                <!-- User Choice Slot -->
+                <div class="battle-card" id="user-battle-card">
+                    <div class="card-tag">YOUR PICK</div>
+                    <div class="card-display" id="user-display">
+                        <span class="placeholder-icon">❓</span>
+                    </div>
+                    <div class="card-name" id="user-choice-name">Choose your move</div>
+                </div>
+
+                <!-- Status / Result Message -->
+                <div class="result-display" id="result-display">
+                    <div class="status-banner" id="status-banner">Ready to Clash!</div>
+                    <div class="match-detail" id="match-detail">Select Snake, Water, or Gun below</div>
+                </div>
+
+                <!-- Computer Choice Slot -->
+                <div class="battle-card" id="comp-battle-card">
+                    <div class="card-tag">AI PICK</div>
+                    <div class="card-display" id="comp-display">
+                        <span class="placeholder-icon">🤖</span>
+                    </div>
+                    <div class="card-name" id="comp-choice-name">Waiting...</div>
+                </div>
+            </div>
+
+            <!-- Player Controls -->
+            <div class="controls-section">
+                <p class="control-hint">Click a card or press key (<kbd>S</kbd>, <kbd>W</kbd>, <kbd>G</kbd>)</p>
+                <div class="action-buttons">
+                    <button class="choice-btn snake-btn" data-choice="s" title="Snake (Key: S)">
+                        <div class="btn-glow"></div>
+                        <span class="btn-emoji">🐍</span>
+                        <span class="btn-title">Snake</span>
+                        <span class="btn-key">S</span>
+                        <span class="btn-desc">Drinks Water 🌊</span>
+                    </button>
+
+                    <button class="choice-btn water-btn" data-choice="w" title="Water (Key: W)">
+                        <div class="btn-glow"></div>
+                        <span class="btn-emoji">🌊</span>
+                        <span class="btn-title">Water</span>
+                        <span class="btn-key">W</span>
+                        <span class="btn-desc">Drowns Gun 🔫</span>
+                    </button>
+
+                    <button class="choice-btn gun-btn" data-choice="g" title="Gun (Key: G)">
+                        <div class="btn-glow"></div>
+                        <span class="btn-emoji">🔫</span>
+                        <span class="btn-title">Gun</span>
+                        <span class="btn-key">G</span>
+                        <span class="btn-desc">Shoots Snake 🐍</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Stats & Match History -->
+        <section class="history-section glass-panel">
+            <div class="history-header">
+                <h3>📜 Battle History</h3>
+                <span class="total-rounds" id="total-rounds-count">Total Rounds: 0</span>
+            </div>
+            <div class="history-list" id="history-list">
+                <div class="empty-history">No rounds played yet. Make your first move!</div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Snake Water Gun Game • Built with HTML5 & JS • Quick Keys: <kbd>S</kbd> Snake | <kbd>W</kbd> Water | <kbd>G</kbd> Gun | <kbd>R</kbd> Reset Round</p>
+        </footer>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-overlay hidden" id="rules-modal">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h2>📖 Game Rules & Mechanics</h2>
+                <button class="close-modal-btn" id="close-rules-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="rule-grid">
+                    <div class="rule-card snake-rule">
+                        <div class="rule-icon">🐍 > 🌊</div>
+                        <h4>Snake beats Water</h4>
+                        <p>The Snake drinks the Water, securing a clean victory!</p>
+                    </div>
+                    <div class="rule-card water-rule">
+                        <div class="rule-icon">🌊 > 🔫</div>
+                        <h4>Water beats Gun</h4>
+                        <p>Water floods & rusts the Gun, rendering it completely useless.</p>
+                    </div>
+                    <div class="rule-card gun-rule">
+                        <div class="rule-icon">🔫 > 🐍</div>
+                        <h4>Gun beats Snake</h4>
+                        <p>The Gun fires and defeats the Snake instantly.</p>
+                    </div>
+                </div>
+
+                <div class="bot-info-section">
+                    <h3>🤖 AI Personality Types</h3>
+                    <ul>
+                        <li><strong>Classic Bot:</strong> Pure 33.3% random selection for every turn.</li>
+                        <li><strong>Smart Counter Bot:</strong> Tracks your move history and predicts your next move to counter it.</li>
+                        <li><strong>Aggressive Bot:</strong> Prefers heavy attacks (Gun & Snake) over defensive Water.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
